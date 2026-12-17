@@ -1,67 +1,67 @@
 # Loan Default Prediction and Model Monitoring
 
-An academic credit-risk analytics project comparing classification approaches for loan-default prediction, explaining a Random Forest model with SHAP, and proposing post-deployment monitoring.
+An academic credit-risk analytics project exploring loan-default classification through model comparison, sampling methods, H2O AutoML, and Random Forest explainability, followed by a proposed post-deployment monitoring framework.
 
-## Project scope
+## Project overview
 
-The work is organized into three stages:
+The project is organized into three modeling stages and one monitoring proposal:
 
-| Stage | Artifact | Focus |
-|---|---|---|
-| Model comparison | [`reports/h2o_glm_random_forest.html`](reports/h2o_glm_random_forest.html) | H2O GLM and Random Forest, validation, gains/lift, and K-S analysis |
-| Sampling and AutoML | [`reports/h2o_automl_sampling.html`](reports/h2o_automl_sampling.html) | Over- and under-sampling, H2O AutoML, and model comparison |
-| Model explanation | [`notebooks/random_forest_shap.ipynb`](notebooks/random_forest_shap.ipynb) and [`reports/random_forest_shap_final.html`](reports/random_forest_shap_final.html) | Executable scikit-learn Random Forest and SHAP notebook, plus its final rendered HTML report |
+| Stage | Notebook | Rendered report | Focus |
+|---|---|---|---|
+| Model comparison (A9) | [`h2o_model_comparison.ipynb`](notebooks/h2o_model_comparison.ipynb) | [`h2o_glm_random_forest.html`](reports/h2o_glm_random_forest.html) | H2O GLM and Random Forest, model comparison, gains/lift, and K–S analysis |
+| Sampling and AutoML (A10) | [`h2o_automl_sampling.ipynb`](notebooks/h2o_automl_sampling.ipynb) | [`h2o_automl_sampling.html`](reports/h2o_automl_sampling.html) | Over-sampling, under-sampling, H2O AutoML, and model comparison |
+| Random Forest and SHAP (A11) | [`random_forest_shap.ipynb`](notebooks/random_forest_shap.ipynb) | [`random_forest_shap_final.html`](reports/random_forest_shap_final.html) | scikit-learn Random Forest, performance evaluation, and SHAP explanations |
+| Monitoring proposal | — | [`model_monitoring_proposal.pdf`](reports/model_monitoring_proposal.pdf) | Proposed dashboard for model, system, service, and production-cost monitoring |
 
-The monitoring proposal is in [`reports/model_monitoring_proposal.pdf`](reports/model_monitoring_proposal.pdf). **It is a proposed dashboard, not an implemented or deployed service.**
+> **Status:** The monitoring dashboard is a design proposal, not an implemented or deployed system.
 
-## Dataset and task
+## Dataset and availability
 
-The local dataset used in this project has **80,000 observations** and **86 columns**, including a binary target (`loan_default`). The scikit-learn notebook uses **15 selected original predictors**, with a 60,000/20,000 train/test split and one-hot encoding into 581 model inputs. Data origin and redistribution rights must be confirmed before sharing the source CSV. See [`data/README.md`](data/README.md).
+The coursework uses `XYZloan_default.csv`, containing 80,000 observations and 86 columns, including the binary loan-default outcome (`loan_default`). The dataset is **not included** in this public repository because its redistribution permissions and privacy status have not been confirmed. See [`data/README.md`](data/README.md) for local setup instructions.
 
-## scikit-learn Random Forest: held-out test results
+The A11 scikit-learn analysis uses 15 original predictors and a 60,000/20,000 train/test split. One-hot encoding yields 581 model inputs. The monitoring proposal instead specifies eight candidate input variables and requires separate model validation.
 
-| Metric | Result |
+## Historical Random Forest results (A11)
+
+| Metric | Held-out test result |
 |---|---:|
 | ROC-AUC | 0.6449 |
 | Accuracy | 61.02% |
 | Recall | 59.66% |
 | Precision | 26.42% |
-| F1 | 0.3662 |
+| F1 score | 0.3662 |
 
-Model settings include 100 trees, maximum depth 10, minimum leaf size 5, and `class_weight='balanced'`. These results reflect the **15-feature historical model**, not the eight-feature monitoring proposal. Predictive performance is limited, so the model should not be represented as production-ready.
+These metrics describe the **historical 15-feature model**, not a validated eight-feature version. Its discrimination is limited, so it should not be presented as production-ready.
 
-## Explainability
+## Interpretability
 
-Tree SHAP is used to inspect global feature contributions (summary/bar/beeswarm) and individual explanations (dependence and waterfall plots). The most influential encoded variables in the notebook discussion include `AP003_1` and `CR015_6`. SHAP explains model behavior; it does not establish model validity or causal effects.
+A11 uses SHAP to inspect the Random Forest's global and local prediction explanations. SHAP describes how model features contribute to predictions; it does not demonstrate causality or establish that a model is safe for deployment.
 
 ## Proposed monitoring framework
 
-The separate proposal narrows to eight candidate variables: `AP001`, `AP003`, `AP008`, `CR009`, `CR015`, `PA022`, `PA023`, `TD005`. It calls for:
+The monitoring proposal selects eight candidate fields: `AP001`, `AP003`, `AP008`, `CR009`, `CR015`, `PA022`, `PA023`, and `TD005`. The dashboard concept covers:
 
-- **Model:** AUC, recall, precision, confusion matrix, prediction shifts, feature PSI.
+- **Model:** ROC-AUC, recall, precision, confusion matrix, prediction scores, and feature PSI.
 - **System:** CPU and memory utilization.
-- **Service:** API latency, availability, and error rate.
-- **Cost:** Monthly spend and cost per 1,000 scores.
+- **Service:** API latency, error rates, and availability.
+- **Production cost:** Monthly cloud spend and cost per 1,000 loans.
 
-Illustrative PSI values and alert thresholds in the slides are **not empirical production results**. Loan-default outcomes may take time to mature; performance checks should use appropriately labeled cohorts.
+The PSI figures and alert thresholds in the proposal are **illustrative**, not observed production measurements. Loan-default outcomes may be delayed; performance evaluations should use mature, labeled cohorts.
 
-## Reproduce the scikit-learn notebook
+## How to explore or reproduce
 
-1. Install Python and create a virtual environment.
-2. Run `pip install -r requirements.txt`.
-3. Place a permitted copy of `XYZloan_default.csv` in `data/`.
-4. From this repository's root, run `jupyter lab` or `jupyter notebook`.
-5. Open `notebooks/random_forest_shap.ipynb` and run the cells in order. SHAP on 20,000 test examples may take substantial time and memory.
+1. Obtain an authorized copy of `XYZloan_default.csv`. Keep it locally under `data/XYZloan_default.csv`; do not commit it to this public repository.
+2. Create a Python environment and install the Python packages in [`requirements.txt`](requirements.txt). The H2O notebooks additionally require a suitable working H2O setup (including Java, as required by the installed H2O version).
+3. Start Jupyter from the repository root (`jupyter lab`) and open a notebook in [`notebooks/`](notebooks/).
+4. The packaged A11 notebook reads `data/XYZloan_default.csv` relative to the repository root. The originally exported A9 and A10 notebooks may still reference `XYZloan_default.csv` directly; adjust those file paths to `data/XYZloan_default.csv` when running them from the repository root.
+5. The [`reports/`](reports/) folder contains saved HTML outputs if you want to inspect the analyses without rerunning them.
 
-A9 and A10 are provided as exported HTML analyses, not reconstructed executable H2O notebooks. A11 includes both the executable notebook and final exported HTML report. Their original source notebooks and any H2O runtime configuration are not included.
+Because the dataset is not shared, reproducing the experiments requires authorized access to it. Notebook execution may also depend on compatible library versions and computing resources.
 
-## Tools
+## Limitations and future work
 
-Python, pandas, NumPy, scikit-learn, SHAP, Matplotlib; H2O for the earlier model comparisons. The monitoring dashboard proposes Python, Flask, and Plotly, but implementation is outside the scope of this repository.
-
-## Limitations
-
-- Moderate discrimination and a substantial false-positive burden in the historical model.
-- Model monitoring is conceptual and has not been independently validated or deployed.
-- Dataset provenance and permission to redistribute require confirmation.
-- Potential future work: time-based validation, leakage checks, calibration, sensitivity analysis, and a working monitoring prototype.
+- Historical predictive performance is modest, with meaningful false-positive trade-offs.
+- Different modeling stages explore different training approaches; results should not be assumed directly comparable without confirming their evaluation setups.
+- Data redistribution rights have not been established.
+- Model monitoring is proposed only; implementation and production validation remain future work.
+- Potential improvements include temporal validation, leakage checks, model calibration, and a working monitoring prototype.
